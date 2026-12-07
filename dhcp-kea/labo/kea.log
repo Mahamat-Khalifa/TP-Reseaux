@@ -1,0 +1,24 @@
+2026-12-06 21:27:43.326 INFO  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_STARTING Kea DHCPv4 server version 2.4.1 (stable) starting
+2026-12-06 21:27:43.328 INFO  [kea-dhcp4.hosts/1117.132636175060672] HOSTS_BACKENDS_REGISTERED the following host backend types are available: mysql postgresql 
+2026-12-06 21:27:43.329 WARN  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_MT_DISABLED_QUEUE_CONTROL disabling dhcp queue control when multi-threading is enabled.
+2026-12-06 21:27:43.330 WARN  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_RESERVATIONS_LOOKUP_FIRST_ENABLED Multi-threading is enabled and host reservations lookup is always performed first.
+2026-12-06 21:27:43.331 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.10.0/24 with params: valid-lifetime=3600
+2026-12-06 21:27:43.332 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-06 21:27:43.333 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_CFGMGR_ADD_IFACE listening on interface tpkea-s
+2026-12-06 21:27:43.334 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
+2026-12-06 21:27:43.335 INFO  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_CONFIG_COMPLETE DHCPv4 server has completed configuration: added IPv4 subnets: 1; DDNS: disabled
+2026-12-06 21:27:43.337 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_MEMFILE_DB opening memory file lease database: persist=false type=memfile universe=4
+2026-12-06 21:27:43.338 WARN  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_MEMFILE_NO_STORAGE running in non-persistent mode, leases will be lost after restart
+2026-12-06 21:27:43.355 INFO  [kea-dhcp4.dhcpsrv/1117.132636175060672] DHCPSRV_CFGMGR_USE_ALLOCATOR using the iterative allocator for V4 leases in subnet 192.168.10.0/24
+2026-12-06 21:27:43.357 WARN  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_MULTI_THREADING_INFO enabled: yes, number of threads: 20, queue size: 64
+2026-12-06 21:27:43.358 INFO  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_STARTED Kea DHCPv4 server version 2.4.1 started
+2026-12-06 21:27:46.420 INFO  [kea-dhcp4.leases/1117.132636141475520] DHCP4_INIT_REBOOT [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0xe954bb04: client is in INIT-REBOOT state and requests address 192.168.10.50
+2026-12-06 21:27:50.032 INFO  [kea-dhcp4.leases/1117.132636133082816] DHCP4_INIT_REBOOT [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0xe954bb04: client is in INIT-REBOOT state and requests address 192.168.10.50
+2026-12-06 21:27:56.008 INFO  [kea-dhcp4.leases/1117.132636124690112] DHCP4_INIT_REBOOT [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0xe954bb04: client is in INIT-REBOOT state and requests address 192.168.10.50
+2026-12-06 21:28:06.666 INFO  [kea-dhcp4.leases/1117.132636116297408] DHCP4_LEASE_ADVERT [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x6f31ec27: lease 192.168.10.50 will be advertised
+2026-12-06 21:28:06.672 INFO  [kea-dhcp4.leases/1117.132636107904704] DHCP4_LEASE_ALLOC [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x6f31ec27: lease 192.168.10.50 has been allocated for 3600 seconds
+2026-12-06 21:28:07.752 INFO  [kea-dhcp4.leases/1117.132636099512000] DHCP4_RELEASE [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x382f2808: address 192.168.10.50 was released properly.
+2026-12-06 21:28:07.753 INFO  [kea-dhcp4.leases/1117.132636099512000] DHCP4_RELEASE_EXPIRED [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x382f2808: address 192.168.10.50 expired on release.
+2026-12-06 21:28:07.868 INFO  [kea-dhcp4.leases/1117.132636091119296] DHCP4_LEASE_ADVERT [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x9f269c2c: lease 192.168.10.50 will be advertised
+2026-12-06 21:28:07.875 INFO  [kea-dhcp4.leases/1117.132636082726592] DHCP4_LEASE_ALLOC [hwtype=1 00:50:56:c0:00:02], cid=[no info], tid=0x9f269c2c: lease 192.168.10.50 has been allocated for 3600 seconds
+2026-12-06 21:28:09.996 INFO  [kea-dhcp4.dhcp4/1117.132636175060672] DHCP4_SHUTDOWN server shutdown
