@@ -1,5 +1,7 @@
 # TP DNS avec BIND9 et Kea
 
+[Rapport PDF](rapport-dns-bind9.pdf) · [Dossier des captures](captures/)
+
 > Les captures de votre TP utilisent **groupe11.lab** et **192.168.11.0/24**. Le laboratoire `groupe42.lab` documenté plus bas est une reproduction distincte, réalisée avant la réception de vos captures.
 
 **Binôme :** Ali Bechir Mahamat Khalifa et Aboubacar Ousman Ali Haggar  
@@ -13,67 +15,67 @@ Les captures transmises montrent des manipulations effectuées dans votre enviro
 
 Deux requêtes `dig @192.168.11.10 www.wikipedia.org` donnent respectivement **384 ms** puis **0 ms**. Les TTL des réponses baissent entre les deux captures : le résultat est cohérent avec l'utilisation du cache.
 
-![Première requête DNS](captures-reelles/17.png)
+![Première requête DNS](captures/17.png)
 *Première requête : 384 ms.*
 
-![Seconde requête DNS](captures-reelles/18.png)
+![Seconde requête DNS](captures/18.png)
 *Seconde requête : 0 ms.*
 
 ### Zones et enregistrements
 
 La zone directe `groupe11.lab` et la zone inverse `11.168.192.in-addr.arpa` sont validées par `named-checkzone`. Un `dig -x` sur `192.168.11.20` renvoie `srv-web.groupe11.lab`. Les captures montrent aussi le TXT, le MX et les deux CNAME `ssh` et `novnc` vers `srv-web`, dont l'adresse est `192.168.11.20`.
 
-![Validation des deux zones](captures-reelles/22.png)
+![Validation des deux zones](captures/22.png)
 *Les deux commandes `named-checkzone` renvoient `OK`.*
 
-![Réponse PTR du serveur web](captures-reelles/23.png)
+![Réponse PTR du serveur web](captures/23.png)
 *Résolution inverse de 192.168.11.20.*
 
-![TXT, CNAME et MX](captures-reelles/24.png)
+![TXT, CNAME et MX](captures/24.png)
 *Interrogation des alias, de l'enregistrement TXT et du MX.*
 
 ### Secondaire, propagation et transfert
 
 Le secondaire `192.168.11.11` répond aux requêtes. Son journal montre un premier transfert puis, plus tard, une notification et un transfert signé TSIG portant le serial à **3**.
 
-![Secondaire DNS](captures-reelles/30.png)
+![Secondaire DNS](captures/30.png)
 *Réponse du secondaire pour `srv-web.groupe11.lab`.*
 
-![Journal du premier transfert](captures-reelles/31.png)
+![Journal du premier transfert](captures/31.png)
 *Le journal présente les transferts des zones directe et inverse avec le serial 1.*
 
-![Notification et transfert signés TSIG](captures-reelles/34.png)
+![Notification et transfert signés TSIG](captures/34.png)
 *Le journal du secondaire montre la réception de NOTIFY et le transfert du serial 3 avec `transfer-key`.*
 
 Une capture plus ancienne montre aussi un AXFR réussi depuis `ns2` **sans clé fournie à `dig`** : elle ne démontre donc pas qu'un transfert non signé était bloqué à ce moment-là. Une autre capture affiche `Couldn't read key ... permission denied` pour une commande avec `-k` ; les lignes suivantes ne permettent pas de conclure que cet appel précis était signé. Il faut réaliser un test négatif depuis un client non autorisé et un test signé explicite après la configuration finale.
 
-![AXFR non signé depuis ns2](captures-reelles/32.png)
+![AXFR non signé depuis ns2](captures/32.png)
 *AXFR réussi sans option TSIG visible, à interpréter selon la configuration en vigueur à cet instant.*
 
-![Erreur de lecture de clé](captures-reelles/33.png)
+![Erreur de lecture de clé](captures/33.png)
 *La commande avec `-k` affiche une erreur de permission sur le fichier de clé.*
 
 L'arrêt effectif de `ns1` suivi d'une résolution par `ns2` n'est pas montré dans les images reçues. Cette bascule est testée séparément dans le laboratoire de reproduction ci-dessous.
 
 ### SSH, noVNC et client
 
-![Connexion SSH par nom](captures-reelles/37.png)
+![Connexion SSH par nom](captures/37.png)
 *La connexion `ssh mahamat@ssh.groupe11.lab` aboutit à une session sur `srv-web`.*
 
-![Connexion noVNC par nom](captures-reelles/38.png)
+![Connexion noVNC par nom](captures/38.png)
 *Le navigateur affiche une session graphique à l'adresse `novnc.groupe11.lab:6080/vnc.html`.*
 
-![Résolution et ping par nom court](captures-reelles/40.png)
+![Résolution et ping par nom court](captures/40.png)
 *Le nom court `srv-web` est résolu en `192.168.11.20` et répond au ping.*
 
 La capture client montre l'adresse `192.168.10.50` et le suffixe `groupe11.lab`, alors que les serveurs DNS et web présentés sont en `192.168.11.0/24`. Une autre capture montre une règle Windows NRPT qui dirige `groupe11.lab` vers `192.168.11.10` et `.11` : le ping prouve la résolution du nom court, mais ne suffit pas à prouver que Kea a distribué ces DNS. Pour le démontrer, il faut afficher les options DHCP et les serveurs DNS réellement reçus par l'interface client, en tenant compte de la règle NRPT.
 
-![Règle DNS Windows](captures-reelles/36.png)
+![Règle DNS Windows](captures/36.png)
 *La résolution du domaine est également orientée par une règle NRPT sur le client Windows.*
 
 ### Points de sécurité à vérifier
 
-![Règles UFW observées](captures-reelles/25.png)
+![Règles UFW observées](captures/25.png)
 *UFW contient des règles limitées au LAN mais aussi une règle `53 ALLOW IN Anywhere`, ainsi qu'une règle IPv6 large pour le port 53.*
 
 La règle générale d'autorisation du port 53 peut permettre des requêtes extérieures malgré les règles limitées au LAN : la configuration finale et l'ordre des règles doivent être revérifiés. Dans le journal du secondaire, le test de version retourne `inconnue` pour ns2 mais affiche encore la version BIND de ns1 ; le masquage sur ns1 reste donc à confirmer. Les captures suffisent pour illustrer une grande partie du TP, mais les essais négatifs AXFR, la bascule après arrêt de ns1, la distribution DNS par Kea et ces points de sécurité nécessitent les vérifications complémentaires indiquées ci-dessus.
