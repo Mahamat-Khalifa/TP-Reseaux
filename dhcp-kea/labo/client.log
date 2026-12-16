@@ -1,0 +1,18 @@
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/tpkea-c/00:50:56:c0:00:02
+Sending on   LPF/tpkea-c/00:50:56:c0:00:02
+Sending on   Socket/fallback
+xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
+xid: rand init seed (0x6b6ad253) built using gethostid
+DHCPREQUEST for 192.168.10.50 on tpkea-c to 255.255.255.255 port 67 (xid=0x4bb54e9)
+DHCPREQUEST for 192.168.10.50 on tpkea-c to 255.255.255.255 port 67 (xid=0x4bb54e9)
+DHCPREQUEST for 192.168.10.50 on tpkea-c to 255.255.255.255 port 67 (xid=0x4bb54e9)
+DHCPDISCOVER on tpkea-c to 255.255.255.255 port 67 interval 3 (xid=0x6f31ec27)
+DHCPOFFER of 192.168.10.50 from 192.168.10.1
+DHCPREQUEST for 192.168.10.50 on tpkea-c to 255.255.255.255 port 67 (xid=0x27ec316f)
+DHCPACK of 192.168.10.50 from 192.168.10.1 (xid=0x6f31ec27)
+bound to 192.168.10.50 -- renewal in 1645 seconds.

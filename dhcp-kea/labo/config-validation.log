@@ -1,0 +1,7 @@
+2026-12-06 21:27:43.298 INFO  [kea-dhcp4.hosts/1112.132519453626048] HOSTS_BACKENDS_REGISTERED the following host backend types are available: mysql postgresql 
+2026-12-06 21:27:43.300 WARN  [kea-dhcp4.dhcpsrv/1112.132519453626048] DHCPSRV_MT_DISABLED_QUEUE_CONTROL disabling dhcp queue control when multi-threading is enabled.
+2026-12-06 21:27:43.301 WARN  [kea-dhcp4.dhcp4/1112.132519453626048] DHCP4_RESERVATIONS_LOOKUP_FIRST_ENABLED Multi-threading is enabled and host reservations lookup is always performed first.
+2026-12-06 21:27:43.302 INFO  [kea-dhcp4.dhcpsrv/1112.132519453626048] DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration: 192.168.10.0/24 with params: valid-lifetime=3600
+2026-12-06 21:27:43.303 INFO  [kea-dhcp4.dhcpsrv/1112.132519453626048] DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-06 21:27:43.303 INFO  [kea-dhcp4.dhcpsrv/1112.132519453626048] DHCPSRV_CFGMGR_ADD_IFACE listening on interface tpkea-s
+2026-12-06 21:27:43.304 INFO  [kea-dhcp4.dhcpsrv/1112.132519453626048] DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket type raw
