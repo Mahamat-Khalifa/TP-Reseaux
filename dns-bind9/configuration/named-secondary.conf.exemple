@@ -1,0 +1,5 @@
+include "${LAB_DNS}/transfer.key";
+options { directory "${LAB_DNS}/secondary"; pid-file "${LAB_DNS}/secondary/named.pid"; listen-on port 53 { 192.168.42.11; }; listen-on-v6 { none; }; recursion no; dnssec-validation no; transfer-source 192.168.42.11; notify-source 192.168.42.11; allow-query { 192.168.42.0/24; localhost; }; version "not disclosed"; };
+server 192.168.42.10 { keys { transfer-key; }; };
+zone "groupe42.lab" { type secondary; file "groupe42.secondary"; primaries { 192.168.42.10 key transfer-key; }; allow-notify { 192.168.42.10; }; allow-transfer { none; }; };
+zone "42.168.192.in-addr.arpa" { type secondary; file "reverse.secondary"; primaries { 192.168.42.10 key transfer-key; }; allow-notify { 192.168.42.10; }; allow-transfer { none; }; };

@@ -1,0 +1,8 @@
+16-Dec-2026 15:42:24.313 client @0x71fce12799b8 192.168.42.10#34527/key transfer-key: received notify for zone 'groupe42.lab': TSIG 'transfer-key'
+16-Dec-2026 15:42:24.313 client @0x71fce1281328 192.168.42.10#49249/key transfer-key: received notify for zone 'groupe42.lab': TSIG 'transfer-key'
+16-Dec-2026 15:42:24.325 zone groupe42.lab/IN: transferred serial 2026121601: TSIG 'transfer-key'
+16-Dec-2026 15:42:24.329 transfer of 'groupe42.lab/IN' from 192.168.42.10#53: Transfer completed: 1 messages, 13 records, 412 bytes, 0.003 secs (137333 bytes/sec) (serial 2026121601)
+16-Dec-2026 15:42:30.722 client @0x71fce12830f8 192.168.42.10#41839/key transfer-key: received notify for zone 'groupe42.lab': TSIG 'transfer-key'
+16-Dec-2026 15:42:30.726 zone groupe42.lab/IN: transferred serial 2026121602: TSIG 'transfer-key'
+16-Dec-2026 15:42:30.730 transfer of 'groupe42.lab/IN' from 192.168.42.10#53: Transfer completed: 1 messages, 14 records, 445 bytes, 0.007 secs (63571 bytes/sec) (serial 2026121602)
+16-Dec-2026 15:42:31.222 client @0x71fce12830f8 192.168.42.10#44255/key transfer-key: received notify for zone 'groupe42.lab': TSIG 'transfer-key'

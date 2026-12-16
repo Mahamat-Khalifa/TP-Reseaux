@@ -1,0 +1,33 @@
+=== CACHE VIA REDIRECTEUR LOCAL ===
+www.example.test.	300	IN	A	203.0.113.42
+;; Query time: 0 msec
+;; SERVER: 192.168.42.10#53(192.168.42.10) (UDP)
+;; WHEN: Wed Dec 16 15:42:27 GMT 2026
+;; MSG SIZE  rcvd: 89
+
+www.example.test.	298	IN	A	203.0.113.42
+;; Query time: 0 msec
+;; SERVER: 192.168.42.10#53(192.168.42.10) (UDP)
+;; WHEN: Wed Dec 16 15:42:29 GMT 2026
+;; MSG SIZE  rcvd: 89
+
+=== ENREGISTREMENTS DIRECTS ===
+groupe42.lab.		300	IN	SOA	ns1.groupe42.lab. admin.groupe42.lab. 2026121601 30 15 3600 60
+groupe42.lab.		300	IN	NS	ns1.groupe42.lab.
+groupe42.lab.		300	IN	NS	ns2.groupe42.lab.
+groupe42.lab.		300	IN	MX	10 srv-web.groupe42.lab.
+groupe42.lab.		300	IN	TXT	"TP DNS groupe42"
+ns1.groupe42.lab.	300	IN	A	192.168.42.10
+ns2.groupe42.lab.	300	IN	A	192.168.42.11
+dhcp.groupe42.lab.	300	IN	A	192.168.42.5
+srv-web.groupe42.lab.	300	IN	A	192.168.42.20
+client1.groupe42.lab.	300	IN	A	192.168.42.100
+ssh.groupe42.lab.	300	IN	CNAME	srv-web.groupe42.lab.
+srv-web.groupe42.lab.	300	IN	A	192.168.42.20
+novnc.groupe42.lab.	300	IN	CNAME	srv-web.groupe42.lab.
+srv-web.groupe42.lab.	300	IN	A	192.168.42.20
+=== ZONE INVERSE ===
+5.42.168.192.in-addr.arpa. 300	IN	PTR	dhcp.groupe42.lab.
+10.42.168.192.in-addr.arpa. 300	IN	PTR	ns1.groupe42.lab.
+11.42.168.192.in-addr.arpa. 300	IN	PTR	ns2.groupe42.lab.
+20.42.168.192.in-addr.arpa. 300	IN	PTR	srv-web.groupe42.lab.

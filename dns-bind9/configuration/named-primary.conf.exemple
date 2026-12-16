@@ -1,0 +1,6 @@
+include "${LAB_DNS}/transfer.key";
+acl lan { 192.168.42.0/24; localhost; };
+options { directory "${LAB_DNS}/primary"; pid-file "${LAB_DNS}/primary/named.pid"; listen-on port 53 { 192.168.42.10; }; listen-on-v6 { none; }; recursion yes; allow-query { lan; }; allow-recursion { lan; }; allow-query-cache { lan; }; forward only; forwarders { 192.168.42.53; }; notify-source 192.168.42.10; version "not disclosed"; dnssec-validation no; };
+server 192.168.42.11 { keys { transfer-key; }; };
+zone "groupe42.lab" { type primary; file "groupe42.zone"; allow-transfer { !{ !192.168.42.11; any; }; key transfer-key; }; notify yes; also-notify { 192.168.42.11 key transfer-key; }; };
+zone "42.168.192.in-addr.arpa" { type primary; file "reverse.zone"; allow-transfer { !{ !192.168.42.11; any; }; key transfer-key; }; notify yes; also-notify { 192.168.42.11 key transfer-key; }; };
