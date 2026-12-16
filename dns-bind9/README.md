@@ -1,6 +1,6 @@
 # Compte rendu de travaux pratiques : service DNS
 
-![Logo de l'UCAD](ressources/logo-ucad.png)
+![Logo de l'UCAD](logo-ucad.png)
 
 **Université Cheikh Anta Diop de Dakar — École supérieure polytechnique**  
 **Département Génie informatique — Licence 3 GLSI A**  
