@@ -1,1 +1,0 @@
-{"Dhcp4":{"interfaces-config":{"interfaces":["dns42-s"]},"lease-database":{"type":"memfile","persist":false},"valid-lifetime":3600,"subnet4":[{"id":1,"subnet":"192.168.42.0/24","pools":[{"pool":"192.168.42.100 - 192.168.42.100"}],"option-data":[{"name":"domain-name-servers","data":"192.168.42.10, 192.168.42.11"},{"name":"domain-name","data":"groupe42.lab"}]}]}}
