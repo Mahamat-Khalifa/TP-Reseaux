@@ -1,7 +1,0 @@
-=== VALIDATION DES ZONES ET CONFIGURATIONS ===
-zone groupe42.lab/IN: loaded serial 2026121601
-OK
-zone 42.168.192.in-addr.arpa/IN: loaded serial 2026121601
-OK
-named-checkconf primaire : OK
-named-checkconf secondaire : OK

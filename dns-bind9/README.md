@@ -1,252 +1,207 @@
-# TP DNS avec BIND9 et Kea
+# Compte rendu de travaux pratiques : service DNS
 
-[Rapport PDF](rapport-dns-bind9.pdf) · [Dossier des captures](captures/)
+![Logo de l'UCAD](logo-ucad.png)
 
-> Les captures de votre TP utilisent **groupe11.lab** et **192.168.11.0/24**. Le laboratoire `groupe42.lab` documenté plus bas est une reproduction distincte, réalisée avant la réception de vos captures.
-
+**Université Cheikh Anta Diop de Dakar — École supérieure polytechnique**  
+**Département Génie informatique — Licence 3 GLSI A**  
+**Enseignement :** Services réseaux avancés  
+**Enseignant :** Dr Keba GUEYE  
 **Binôme :** Ali Bechir Mahamat Khalifa et Aboubacar Ousman Ali Haggar  
-**Formation :** L3 GLSI A — ESP / UCAD
+**Année universitaire :** 2026-2027
 
-## Résultats de votre environnement groupe11
+[Télécharger le rapport PDF](rapport-dns-bind9.pdf) · [Ouvrir le dossier des captures](captures/)
 
-Les captures transmises montrent des manipulations effectuées dans votre environnement VMware. Les résultats ci-dessous sont issus de vos images ; ils sont distincts du laboratoire `groupe42.lab` décrit ensuite.
+## Introduction
 
-### Cache récursif
+Le système DNS associe les noms de domaine aux informations nécessaires pour joindre des machines et des services. Son organisation est hiérarchique : la racine, les domaines de premier niveau et les domaines délégués participent à la résolution. Un résolveur récursif recherche la réponse pour le client et peut la conserver pendant la durée indiquée par le TTL. Un serveur faisant autorité répond, quant à lui, pour les zones qu'il héberge.
 
-Deux requêtes `dig @192.168.11.10 www.wikipedia.org` donnent respectivement **384 ms** puis **0 ms**. Les TTL des réponses baissent entre les deux captures : le résultat est cohérent avec l'utilisation du cache.
+Ce travail met en pratique le chapitre sur le service DNS. Une première manipulation présente l'installation de BIND9, la création d'une zone simple et les tests de résolution directe et inverse. La seconde applique ces notions à un réseau de groupe avec un serveur primaire, un secondaire, des services accessibles par nom et des contrôles de sécurité.
 
-![Première requête DNS](captures/17.png)
-*Première requête : 384 ms.*
+Les enregistrements utilisés sont notamment **SOA** pour les paramètres de la zone, **NS** pour ses serveurs, **A** pour les adresses IPv4, **CNAME** pour les alias, **MX** pour la messagerie, **TXT** pour une information textuelle et **PTR** pour la résolution inverse. Le numéro de série du SOA doit être augmenté lors d'une modification afin que le secondaire puisse détecter la nouvelle version.
 
-![Seconde requête DNS](captures/18.png)
-*Seconde requête : 0 ms.*
+## Première partie — Mise en œuvre de BIND9
 
-### Zones et enregistrements
+### 1. Installation et état du service
 
-La zone directe `groupe11.lab` et la zone inverse `11.168.192.in-addr.arpa` sont validées par `named-checkzone`. Un `dig -x` sur `192.168.11.20` renvoie `srv-web.groupe11.lab`. Les captures montrent aussi le TXT, le MX et les deux CNAME `ssh` et `novnc` vers `srv-web`, dont l'adresse est `192.168.11.20`.
+Sur la machine Ubuntu, l'installation de BIND9 et de ses utilitaires est lancée avec `apt`. Le service `named` est ensuite examiné avec `systemctl status` : il apparaît actif. Certains messages du journal indiquent que des destinations IPv6 ne sont pas joignables ; ils ne signifient pas à eux seuls que le service est arrêté.
+
+![Installation de BIND9](captures/01.png)
+*Figure 1 — Installation de BIND9 et de ses utilitaires.*
+
+![État du service named](captures/02.png)
+*Figure 2 — Vérification de l'état du service named.*
+
+La commande `ss` permet de repérer les interfaces sur lesquelles `named` écoute sur le port DNS 53. Dans `named.conf.options`, les requêtes et la récursion sont limitées à l'hôte local et au réseau indiqué ; les redirecteurs configurés sont `8.8.8.8` et `1.1.1.1`.
+
+![Écoute du port DNS](captures/03.png)
+*Figure 3 — Écoute du service sur le port 53.*
+
+![Options de BIND9](captures/04.png)
+*Figure 4 — Configuration de l'écoute, de la récursion et des redirecteurs.*
+
+### 2. Zone directe et premiers tests
+
+La zone directe `glsi.local` et la zone inverse `11.168.192.in-addr.arpa` sont déclarées dans `named.conf.local`. Le fichier de zone directe contient un SOA, un NS, plusieurs enregistrements A, l'alias `web` et un MX. Les noms de domaine pleinement qualifiés se terminent par un point dans les fichiers de zone.
+
+![Déclaration des zones](captures/05.png)
+*Figure 5 — Déclaration des zones directe et inverse.*
+
+![Fichier de zone directe](captures/06.png)
+*Figure 6 — Contenu de la zone directe glsi.local.*
+
+La validation avec `named-checkzone` renvoie `OK`. Après redémarrage du service, les requêtes `dig` vérifient successivement l'adresse associée à `www`, l'alias `web` et le serveur de messagerie. Le drapeau `aa` visible dans les réponses indique que le serveur interrogé fait autorité pour ces données.
+
+![Validation et redémarrage](captures/07.png)
+*Figure 7 — Validation de la zone et état du service après redémarrage.*
+
+![Résolution du nom www](captures/08.png)
+*Figure 8 — Réponse A pour www.glsi.local.*
+
+![Résolution de l'alias web](captures/09.png)
+*Figure 9 — Résolution du CNAME web vers www.glsi.local.*
+
+![Résolution de l'enregistrement MX](captures/10.png)
+*Figure 10 — Interrogation de l'enregistrement MX de glsi.local.*
+
+### 3. Zone inverse et vérification depuis Windows
+
+La zone inverse contient des PTR qui associent des adresses du réseau à des noms. Le fichier est validé avec `named-checkzone`. Le premier essai de résolution inverse affiche `SERVFAIL` ; après redémarrage de `named`, une nouvelle interrogation renvoie le PTR attendu pour `192.168.11.128`.
+
+![Fichier de zone inverse](captures/11.png)
+*Figure 11 — Création de la zone inverse et de ses enregistrements PTR.*
+
+![Premier essai inverse](captures/12.png)
+*Figure 12 — Validation du fichier et premier essai retournant SERVFAIL.*
+
+![Redémarrage du serveur DNS](captures/13.png)
+*Figure 13 — Redémarrage et contrôle de l'état de named.*
+
+![Résolution inverse réussie](captures/14.png)
+*Figure 14 — Résolution inverse de 192.168.11.128 vers ns1.glsi.local.*
+
+Depuis Windows, `nslookup` interroge explicitement le serveur DNS : la capture montre une réponse pour `www.glsi.local` et une résolution inverse pour le client.
+
+![Tests nslookup depuis Windows](captures/15.png)
+*Figure 15 — Tests de résolution directe et inverse depuis Windows.*
+
+## Deuxième partie — Serveur DNS du groupe 11
+
+### 4. Environnement et cache récursif
+
+Le domaine utilisé est `groupe11.lab`. Les serveurs DNS primaire et secondaire sont respectivement `192.168.11.10` et `192.168.11.11` ; les enregistrements de la zone prévoient également `dhcp` en `.5` et `srv-web` en `.20`. Le client Windows visible plus loin dispose d'une interface sur `192.168.10.0/24` ; il convient donc de tenir compte de sa configuration effective et du chemin réseau vers les serveurs DNS.
+
+Sur le primaire, la commande `ss` montre une écoute sur `192.168.11.10:53`. Deux demandes successives pour `www.wikipedia.org` donnent 384 ms puis 0 ms. La diminution du TTL entre les réponses est cohérente avec l'utilisation du cache ; les mesures peuvent aussi varier selon l'état du réseau et du cache.
+
+![Écoute DNS sur le primaire](captures/16.png)
+*Figure 16 — Vérification de l'écoute du primaire sur le port 53.*
+
+![Première requête récursive](captures/17.png)
+*Figure 17 — Première interrogation : temps de réponse de 384 ms.*
+
+![Deuxième requête récursive](captures/18.png)
+*Figure 18 — Deuxième interrogation : temps de réponse de 0 ms.*
+
+Une tentative de commande de purge du cache comporte une erreur de saisie ; les requêtes suivantes montrent encore des temps courts. Sur `www.debian.org`, les deux mesures affichées passent de 327 ms à 0 ms.
+
+![Essais supplémentaires sur le cache](captures/19.png)
+*Figure 19 — Requêtes supplémentaires et message lié à la commande de purge.*
+
+![Comparaison des temps pour Debian](captures/20.png)
+*Figure 20 — Comparaison de deux requêtes pour www.debian.org.*
+
+### 5. Zones directe et inverse du groupe
+
+La zone inverse est créée après un premier message indiquant que son fichier est absent. Une fois le fichier écrit, `named-checkzone` renvoie `OK`. Les deux zones sont ensuite validées et le service est redémarré.
+
+![Création de la zone inverse](captures/21.png)
+*Figure 21 — Création et validation du fichier de zone inverse.*
 
 ![Validation des deux zones](captures/22.png)
-*Les deux commandes `named-checkzone` renvoient `OK`.*
+*Figure 22 — Validation de la zone directe et de la zone inverse.*
 
-![Réponse PTR du serveur web](captures/23.png)
-*Résolution inverse de 192.168.11.20.*
+La requête inverse sur `192.168.11.20` renvoie `srv-web.groupe11.lab`. Les requêtes suivantes montrent le TXT, les alias `ssh` et `novnc` vers `srv-web`, l'adresse IPv4 du serveur web et le MX du domaine.
 
-![TXT, CNAME et MX](captures/24.png)
-*Interrogation des alias, de l'enregistrement TXT et du MX.*
+![Requête PTR](captures/23.png)
+*Figure 23 — Résolution inverse de l'adresse du serveur web.*
 
-### Secondaire, propagation et transfert
+![Enregistrements du domaine](captures/24.png)
+*Figure 24 — Vérification des enregistrements TXT, CNAME, A et MX.*
 
-Le secondaire `192.168.11.11` répond aux requêtes. Son journal montre un premier transfert puis, plus tard, une notification et un transfert signé TSIG portant le serial à **3**.
+### 6. Pare-feu et vérifications du client
 
-![Secondaire DNS](captures/30.png)
-*Réponse du secondaire pour `srv-web.groupe11.lab`.*
+Des règles UFW sont ajoutées pour autoriser les requêtes DNS UDP et TCP provenant du réseau `192.168.11.0/24`. La liste affiche aussi une autorisation générale sur le port 53, en IPv4 et en IPv6 : il faut donc revoir ces règles pour que le filtrage corresponde effectivement à une limitation au LAN.
 
-![Journal du premier transfert](captures/31.png)
-*Le journal présente les transferts des zones directe et inverse avec le serial 1.*
+![Règles UFW](captures/25.png)
+*Figure 25 — Règles du pare-feu et état du filtrage du port 53.*
 
-![Notification et transfert signés TSIG](captures/34.png)
-*Le journal du secondaire montre la réception de NOTIFY et le transfert du serial 3 avec `transfer-key`.*
+Depuis Windows, `nslookup` vérifie l'alias SSH. Une première tentative inverse comporte une adresse de serveur mal saisie ; les essais suivants interrogent les alias, le TXT, les serveurs NS, les PTR et un nom extérieur.
 
-Une capture plus ancienne montre aussi un AXFR réussi depuis `ns2` **sans clé fournie à `dig`** : elle ne démontre donc pas qu'un transfert non signé était bloqué à ce moment-là. Une autre capture affiche `Couldn't read key ... permission denied` pour une commande avec `-k` ; les lignes suivantes ne permettent pas de conclure que cet appel précis était signé. Il faut réaliser un test négatif depuis un client non autorisé et un test signé explicite après la configuration finale.
+![Premier test nslookup](captures/26.png)
+*Figure 26 — Résolution de l'alias SSH et première tentative inverse.*
 
-![AXFR non signé depuis ns2](captures/32.png)
-*AXFR réussi sans option TSIG visible, à interpréter selon la configuration en vigueur à cet instant.*
+![Tests de plusieurs enregistrements](captures/27.png)
+*Figure 27 — Interrogation des alias, du TXT et des serveurs NS.*
 
-![Erreur de lecture de clé](captures/33.png)
-*La commande avec `-k` affiche une erreur de permission sur le fichier de clé.*
+![Tests directs et inverses](captures/28.png)
+*Figure 28 — Tests des PTR et d'un nom externe depuis Windows.*
 
-L'arrêt effectif de `ns1` suivi d'une résolution par `ns2` n'est pas montré dans les images reçues. Cette bascule est testée séparément dans le laboratoire de reproduction ci-dessous.
+### 7. Serveur secondaire et transferts
 
-### SSH, noVNC et client
+Le serveur secondaire reçoit l'adresse `192.168.11.11/24`. Une requête adressée à ce serveur renvoie `192.168.11.20` pour `srv-web.groupe11.lab`. Son journal montre le transfert initial des zones directe et inverse avec le numéro de série 1.
+
+![Configuration de ns2](captures/29.png)
+*Figure 29 — Configuration de l'adresse du serveur secondaire.*
+
+![Requête au secondaire](captures/30.png)
+*Figure 30 — Réponse du secondaire pour srv-web.groupe11.lab.*
+
+![Journal des transferts initiaux](captures/31.png)
+*Figure 31 — Journal des premiers transferts des zones.*
+
+Un essai AXFR montre le contenu de la zone et le numéro de série 2. Dans cet essai, aucune clé n'est indiquée dans la commande. La tentative suivante avec un fichier de clé affiche une erreur de permission ; elle ne permet donc pas d'établir à elle seule que la requête a été signée. Le journal ultérieur montre en revanche une notification et un transfert de la zone avec la clé TSIG `transfer-key`, puis le numéro de série 3.
+
+![Transfert AXFR](captures/32.png)
+*Figure 32 — Essai de transfert AXFR et lecture des enregistrements de la zone.*
+
+![Essai de transfert avec fichier de clé](captures/33.png)
+*Figure 33 — Tentative avec une clé et message de permission.*
+
+![Notification et transfert TSIG](captures/34.png)
+*Figure 34 — Journal de notification et transfert TSIG du serial 3.*
+
+La même capture interroge `version.bind` : `ns2` répond `inconnue`, tandis que la version de `ns1` reste visible. Un contrôle complémentaire est nécessaire après masquage sur le primaire. Il reste également à tester le refus d'un AXFR depuis un client non autorisé et la résolution par `ns2` après arrêt effectif de `ns1`.
+
+![Contrôle complémentaire du pare-feu](captures/35.png)
+*Figure 35 — Nouvelle consultation des règles UFW du primaire.*
+
+### 8. Résolution et accès aux services
+
+Une règle NRPT Windows dirige les requêtes du domaine `groupe11.lab` vers les serveurs `.10` et `.11`. La résolution de l'alias SSH aboutit à `srv-web.groupe11.lab`, puis à `192.168.11.20`. La connexion SSH par nom ouvre une session sur le serveur et noVNC est accessible par son alias dans le navigateur.
+
+![Règle DNS côté Windows](captures/36.png)
+*Figure 36 — Configuration NRPT et résolution de l'alias SSH.*
 
 ![Connexion SSH par nom](captures/37.png)
-*La connexion `ssh mahamat@ssh.groupe11.lab` aboutit à une session sur `srv-web`.*
+*Figure 37 — Connexion SSH à ssh.groupe11.lab.*
 
-![Connexion noVNC par nom](captures/38.png)
-*Le navigateur affiche une session graphique à l'adresse `novnc.groupe11.lab:6080/vnc.html`.*
+![Accès noVNC par nom](captures/38.png)
+*Figure 38 — Accès à noVNC par novnc.groupe11.lab.*
 
-![Résolution et ping par nom court](captures/40.png)
-*Le nom court `srv-web` est résolu en `192.168.11.20` et répond au ping.*
+![Résolution de l'alias depuis Windows](captures/39.png)
+*Figure 39 — Vérification des réponses CNAME et A sur le client Windows.*
 
-La capture client montre l'adresse `192.168.10.50` et le suffixe `groupe11.lab`, alors que les serveurs DNS et web présentés sont en `192.168.11.0/24`. Une autre capture montre une règle Windows NRPT qui dirige `groupe11.lab` vers `192.168.11.10` et `.11` : le ping prouve la résolution du nom court, mais ne suffit pas à prouver que Kea a distribué ces DNS. Pour le démontrer, il faut afficher les options DHCP et les serveurs DNS réellement reçus par l'interface client, en tenant compte de la règle NRPT.
+Le suffixe `groupe11.lab` apparaît sur l'interface du client. La commande `ping srv-web` résout le nom court et obtient des réponses de `192.168.11.20`. La capture établit la résolution et la connectivité, mais la présence de la règle NRPT ne permet pas de conclure que les adresses DNS proviennent de Kea : les options du bail DHCP et les DNS reçus restent à contrôler.
 
-![Règle DNS Windows](captures/36.png)
-*La résolution du domaine est également orientée par une règle NRPT sur le client Windows.*
+![Résolution et ping du nom court](captures/40.png)
+*Figure 40 — Résolution du nom court srv-web et test de connectivité.*
 
-### Points de sécurité à vérifier
+## Conclusion
 
-![Règles UFW observées](captures/25.png)
-*UFW contient des règles limitées au LAN mais aussi une règle `53 ALLOW IN Anywhere`, ainsi qu'une règle IPv6 large pour le port 53.*
+Les manipulations ont permis d'installer BIND9, de construire et valider des zones directe et inverse, d'observer le cache récursif et d'interroger les principaux types d'enregistrements. Le serveur secondaire répond pour la zone, et son journal montre la propagation d'une nouvelle version par transfert TSIG. Les alias DNS ont aussi été utilisés pour accéder aux services SSH et noVNC.
 
-La règle générale d'autorisation du port 53 peut permettre des requêtes extérieures malgré les règles limitées au LAN : la configuration finale et l'ordre des règles doivent être revérifiés. Dans le journal du secondaire, le test de version retourne `inconnue` pour ns2 mais affiche encore la version BIND de ns1 ; le masquage sur ns1 reste donc à confirmer. Les captures suffisent pour illustrer une grande partie du TP, mais les essais négatifs AXFR, la bascule après arrêt de ns1, la distribution DNS par Kea et ces points de sécurité nécessitent les vérifications complémentaires indiquées ci-dessus.
+Les derniers contrôles concernent les options DNS réellement distribuées par Kea, le refus d'un transfert depuis un client non autorisé, la continuité après arrêt du primaire et la correction des autorisations DNS trop larges dans UFW. Ces points permettront de compléter la vérification de l'ensemble de la configuration.
 
----
+## Annexe — Énoncé du travail de groupe
 
-# Reproduction complémentaire en laboratoire isolé
-
-## Objectif et environnement
-
-Mettre en place un DNS primaire avec cache, des zones directe et inverse, un secondaire et une distribution des paramètres DNS par Kea. Avant réception des captures du groupe 11, le laboratoire de reproduction a utilisé **X = 42**, le domaine `groupe42.lab` et le réseau `192.168.42.0/24`. Remplacer `42` par votre numéro de groupe pour le déploiement demandé.
-
-| Machine | Adresse du laboratoire | Rôle |
-| --- | --- | --- |
-| ns1 | 192.168.42.10 | DNS primaire et cache récursif |
-| ns2 | 192.168.42.11 | DNS secondaire faisant autorité pour les zones du TP |
-| dhcp | 192.168.42.5 | Kea DHCPv4 |
-| srv-web | 192.168.42.20 | Adresse cible de `ssh` et `novnc` |
-| client1 | 192.168.42.100 | Client DHCP |
-
-**Périmètre de la preuve :** l'essai a été réalisé le 16 décembre 2026 dans un laboratoire Ubuntu WSL isolé avec des espaces réseau, deux processus BIND, un serveur Kea et un client DHCP. Il ne s'agit pas de cinq machines VMware distinctes. Les adresses des serveurs sont portées par le même espace réseau de laboratoire ; le client est dans un espace distinct. Les sorties ci-dessous sont issues des commandes réellement exécutées. Les connexions applicatives SSH et noVNC ne sont pas attestées par ces essais ; voir la section 4. Aucune capture d'écran n'a pu être prise pour cette reproduction : ses journaux textuels sont fournis comme preuves. Les captures de votre environnement figurent dans la première partie.
-
-## 1. Cache récursif et redirecteur
-
-Sur ns1, BIND écoute sur `192.168.42.10`, limite les requêtes et la récursion au LAN et utilise un redirecteur. Dans le laboratoire, celui-ci est un serveur DNS faisant autorité pour `example.test` à `192.168.42.53`, séparé des deux serveurs du TP. Il permet de mesurer le cache sans dépendre d'Internet. Dans un déploiement réel, le remplacer par un résolveur accessible et autorisé.
-
-Extrait de [named-primary.conf.exemple](configuration/named-primary.conf.exemple) :
-
-```conf
-acl lan { 192.168.42.0/24; localhost; };
-options {
-    listen-on port 53 { 192.168.42.10; };
-    recursion yes;
-    allow-query { lan; };
-    allow-recursion { lan; };
-    allow-query-cache { lan; };
-    forward only;
-    forwarders { 192.168.42.53; };
-    version "not disclosed";
-};
-```
-
-Lancer deux fois la même requête :
-
-```bash
-dig @192.168.42.10 www.example.test A +noall +answer +stats
-sleep 2
-dig @192.168.42.10 www.example.test A +noall +answer +stats
-```
-
-Dans [le relevé des résolutions](preuves/02-resolutions.txt), les deux temps indiqués sont **0 ms** ; ils sont arrondis à la milliseconde et ne suffisent pas à établir un gain de temps. Le TTL diminue de **300 à 298 secondes**, ce qui est cohérent avec une réponse en cache. Le [journal du redirecteur](preuves/08-journal-redirecteur.txt) montre une seule requête pour ce nom pendant l'essai.
-
-## 2. Zone directe
-
-La [zone directe testée](configuration/groupe42.zone) contient un SOA, deux NS, les A des cinq machines, `ssh` et `novnc` comme CNAME de `srv-web`, ainsi qu'un MX et un TXT. Le MX est un enregistrement d'exemple ; il ne prouve pas qu'un service de messagerie est installé.
-
-```dns
-$TTL 300
-@ IN SOA ns1.groupe42.lab. admin.groupe42.lab. ( 2026121602 30 15 3600 60 )
-  IN NS ns1.groupe42.lab.
-  IN NS ns2.groupe42.lab.
-  IN MX 10 srv-web.groupe42.lab.
-  IN TXT "TP DNS groupe42"
-ns1     IN A 192.168.42.10
-ns2     IN A 192.168.42.11
-dhcp    IN A 192.168.42.5
-srv-web IN A 192.168.42.20
-client1 IN A 192.168.42.100
-ssh     IN CNAME srv-web.groupe42.lab.
-novnc   IN CNAME srv-web.groupe42.lab.
-```
-
-`client1` est ici associé à `.100` pour l'essai avec une plage DHCP réduite à cette seule adresse ; ce n'est pas une mise à jour DNS dynamique.
-
-```bash
-named-checkzone groupe42.lab /etc/bind/primary/groupe42.zone
-dig @192.168.42.10 groupe42.lab SOA
-dig @192.168.42.10 groupe42.lab NS
-dig @192.168.42.10 groupe42.lab MX
-dig @192.168.42.10 groupe42.lab TXT
-dig @192.168.42.10 ssh.groupe42.lab A
-dig @192.168.42.10 novnc.groupe42.lab A
-```
-
-La vérification de la zone et de la configuration passe dans [01-validation.txt](preuves/01-validation.txt). Les réponses SOA, NS, A, CNAME, MX et TXT figurent dans [02-resolutions.txt](preuves/02-resolutions.txt). Le fichier soumis à `named-checkzone` portait le serial initial `2026121601` ; le fichier fourni a ensuite été modifié pour l'essai de propagation et porte le serial `2026121602`.
-
-## 3. Zone inverse
-
-La [zone inverse](configuration/reverse.zone) est `42.168.192.in-addr.arpa` pour le sous-réseau `192.168.42.0/24`. Les quatre machines à adresse fixe ont leurs enregistrements PTR :
-
-```dns
-5  IN PTR dhcp.groupe42.lab.
-10 IN PTR ns1.groupe42.lab.
-11 IN PTR ns2.groupe42.lab.
-20 IN PTR srv-web.groupe42.lab.
-```
-
-```bash
-named-checkzone 42.168.192.in-addr.arpa /etc/bind/primary/reverse.zone
-dig @192.168.42.10 -x 192.168.42.20 +short
-```
-
-Résultat vérifié : `srv-web.groupe42.lab.`. Les quatre réponses sont dans [02-resolutions.txt](preuves/02-resolutions.txt).
-
-## 4. Accès SSH et noVNC par nom
-
-Les requêtes DNS confirment que les deux alias pointent vers `srv-web.groupe42.lab`, lui-même associé à `192.168.42.20`. Pour terminer l'essai sur un véritable `srv-web` disposant des services et des identifiants adéquats :
-
-```bash
-ssh utilisateur@ssh.groupe42.lab
-curl -I http://novnc.groupe42.lab:6080/vnc.html
-```
-
-Puis ouvrir `http://novnc.groupe42.lab:6080/vnc.html` dans le navigateur et réaliser la connexion noVNC. Le port et le chemin dépendent de votre installation. **Les connexions SSH et noVNC n'ont pas été exécutées dans ce laboratoire** : la résolution d'un nom ne prouve pas qu'un service applicatif est disponible.
-
-## 5. Distribution DNS par Kea
-
-L'exemple de [configuration Kea](configuration/kea.json) distribue les DNS primaire et secondaire ainsi que le domaine :
-
-```json
-"option-data": [
-  {"name": "domain-name-servers", "data": "192.168.42.10, 192.168.42.11"},
-  {"name": "domain-name", "data": "groupe42.lab"}
-]
-```
-
-Kea 2.4.1 attribue `192.168.42.100/24` au client. Le client configure les deux DNS et le domaine de recherche à partir du bail ; `ping -c 1 srv-web` résout `srv-web.groupe42.lab` en `192.168.42.20` et reçoit une réponse. Les détails figurent dans [05-dhcp-dns.txt](preuves/05-dhcp-dns.txt), [client-dhcp.txt](preuves/client-dhcp.txt) et [05-kea-validation.txt](preuves/05-kea-validation.txt). L'adresse `.20` est présente dans le même espace réseau que les serveurs DNS du laboratoire ; la réponse ICMP ne prouve donc pas l'existence d'une VM web distincte.
-
-## 6. Secondaire, NOTIFY et transfert AXFR
-
-Le secondaire est configuré en `type secondary` pour les deux zones. Sur le primaire, `notify yes` et `also-notify` signalent les modifications ; `allow-transfer` impose la clé TSIG et l'adresse de ns2. Le fichier [named-secondary.conf.exemple](configuration/named-secondary.conf.exemple) configure `primaries` avec la clé et fixe l'adresse source de transfert à `.11`.
-
-Résultats :
-
-1. Le secondaire reçoit la zone initiale avec le serial `2026121601`.
-2. Le serial de la zone directe est incrémenté à `2026121602`, et `test-propagation.groupe42.lab` est ajouté avec l'adresse `192.168.42.21`.
-3. Le journal de ns2 montre un `NOTIFY` signé puis le transfert du serial `2026121602`. Une requête sur ns2 renvoie le nouvel enregistrement.
-4. Un AXFR depuis l'adresse client `.100`, sans clé, échoue. Un AXFR signé provenant de `.11` réussit.
-5. Après arrêt du processus primaire, ns2 répond `NOERROR` et fournit encore `srv-web.groupe42.lab A 192.168.42.20`.
-
-Consulter [03-transfert.txt](preuves/03-transfert.txt), [07-journal-secondaire.txt](preuves/07-journal-secondaire.txt) et [04-bascule.txt](preuves/04-bascule.txt). **Ns2 est ici uniquement autoritatif :** la continuité de résolution externe récursive après l'arrêt de ns1 n'a pas été configurée ni testée.
-
-## 7. Sécurisation
-
-Une clé TSIG de **test uniquement** a servi à signer le transfert et les notifications. Pour un véritable déploiement, générer une nouvelle clé HMAC-SHA256, la transmettre par un canal sûr à ns2, limiter sa lecture au service BIND et ne pas la placer dans Git :
-
-```bash
-sudo sh -c 'umask 027; tsig-keygen -a hmac-sha256 transfer-key > /etc/bind/transfer.key; chown root:bind /etc/bind/transfer.key'
-```
-
-Le laboratoire utilise un `allow-transfer` qui combine la restriction à `.11` et la clé. Les exemples de configuration emploient `${LAB_DNS}` comme **espace réservé textuel** : BIND ne le remplace pas automatiquement. Adapter les chemins et installer la clé sur les deux serveurs avant utilisation. La valeur du secret de test a été masquée dans les journaux publiés.
-
-`version "not disclosed";` remplace la version renvoyée à une requête `version.bind` ; le résultat est visible dans [04-bascule.txt](preuves/04-bascule.txt).
-
-Dans l'espace réseau isolé, quatre règles iptables ont autorisé le LAN vers le port DNS 53 UDP et TCP, puis rejeté les autres sources. Le client LAN a obtenu une réponse dans les deux protocoles. Les essais depuis `192.168.43.100` ont expiré et les compteurs des règles DROP ont augmenté pour UDP et TCP : voir [06-filtrage.txt](preuves/06-filtrage.txt). Ces règles n'ont pas été installées sur le pare-feu Windows ou sur une machine de production. Avant toute application réelle, vérifier l'ordre des règles existantes et conserver l'accès d'administration.
-
-Les journaux du secondaire montrent les NOTIFY et transferts signés ; les requêtes `dig` indiquent les réponses et les refus. Sur les VM réelles, consulter en complément `journalctl -u bind9` ou le nom du service fourni par la distribution.
-
-## 8. État des vérifications
-
-| Exigence | Résultat |
-| --- | --- |
-| Cache et redirecteur | Vérifié dans le laboratoire ; temps identiques à 0 ms, TTL décroissant et une requête observée au redirecteur |
-| Zones directe et inverse | Validées et interrogées avec BIND et `dig` |
-| DHCP, options DNS et nom court | Bail, DNS, domaine de recherche et `ping srv-web` vérifiés dans le laboratoire |
-| Secondaire, serial et panne du primaire | Transfert signé, propagation et réponse autoritative après arrêt vérifiés |
-| TSIG, version et filtrage TCP/UDP | Testés dans l'espace réseau isolé |
-| Connexion SSH et noVNC par nom | Non testées dans la reproduction ; attestées sur votre environnement groupe11 par les captures ci-dessus |
-| Captures graphiques | Captures groupe11 fournies ; pas de capture pour la reproduction isolée |
-
-## Références
-
-- [Manuel administrateur BIND 9](https://bind9.readthedocs.io/en/v9.18.39/)
-- [Documentation Kea DHCPv4 et options](https://kea.readthedocs.io/en/kea-2.6.4/arm/dhcp4-srv.html)
+![Énoncé du TP DNS](captures/enonce.jpg)
+*Figure 41 — Énoncé du travail pratique sur le domaine du groupe.*

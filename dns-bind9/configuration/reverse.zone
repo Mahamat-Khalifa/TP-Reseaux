@@ -1,8 +1,0 @@
-$TTL 300
-@ IN SOA ns1.groupe42.lab. admin.groupe42.lab. ( 2026121601 30 15 3600 60 )
- IN NS ns1.groupe42.lab.
- IN NS ns2.groupe42.lab.
-10 IN PTR ns1.groupe42.lab.
-11 IN PTR ns2.groupe42.lab.
-5 IN PTR dhcp.groupe42.lab.
-20 IN PTR srv-web.groupe42.lab.
