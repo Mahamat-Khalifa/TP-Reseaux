@@ -1,0 +1,15 @@
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/dns42-c/26:02:11:8c:b7:e6
+Sending on   LPF/dns42-c/26:02:11:8c:b7:e6
+Sending on   Socket/fallback
+xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
+xid: rand init seed (0x6b5db06e) built using gethostid
+DHCPDISCOVER on dns42-c to 255.255.255.255 port 67 interval 3 (xid=0xe846772a)
+DHCPOFFER of 192.168.42.100 from 192.168.42.10
+DHCPREQUEST for 192.168.42.100 on dns42-c to 255.255.255.255 port 67 (xid=0x2a7746e8)
+DHCPACK of 192.168.42.100 from 192.168.42.10 (xid=0xe846772a)
+bound to 192.168.42.100 -- renewal in 1536 seconds.

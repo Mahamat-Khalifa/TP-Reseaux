@@ -1,0 +1,32 @@
+=== TRANSFERT NON AUTORISE DEPUIS CLIENT ===
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> -b 192.168.42.100 @192.168.42.10 groupe42.lab AXFR +time=2 +tries=1
+; (1 server found)
+;; global options: +cmd
+; Transfer failed.
+=== TRANSFERT SIGNE DEPUIS SECONDAIRE ===
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> -b 192.168.42.11 -y hmac-sha256:transfer-key:[cle-de-test-masquee] @192.168.42.10 groupe42.lab AXFR +time=2 +tries=1
+; (1 server found)
+;; global options: +cmd
+groupe42.lab.		300	IN	SOA	ns1.groupe42.lab. admin.groupe42.lab. 2026121601 30 15 3600 60
+groupe42.lab.		300	IN	NS	ns1.groupe42.lab.
+groupe42.lab.		300	IN	NS	ns2.groupe42.lab.
+groupe42.lab.		300	IN	MX	10 srv-web.groupe42.lab.
+groupe42.lab.		300	IN	TXT	"TP DNS groupe42"
+client1.groupe42.lab.	300	IN	A	192.168.42.100
+dhcp.groupe42.lab.	300	IN	A	192.168.42.5
+novnc.groupe42.lab.	300	IN	CNAME	srv-web.groupe42.lab.
+ns1.groupe42.lab.	300	IN	A	192.168.42.10
+ns2.groupe42.lab.	300	IN	A	192.168.42.11
+srv-web.groupe42.lab.	300	IN	A	192.168.42.20
+ssh.groupe42.lab.	300	IN	CNAME	srv-web.groupe42.lab.
+groupe42.lab.		300	IN	SOA	ns1.groupe42.lab. admin.groupe42.lab. 2026121601 30 15 3600 60
+transfer-key.		0	ANY	TSIG	hmac-sha256. 1797435750 300 32 Svx/LzZlQzUSrymIWjCR5cQm6K4MsO2QHdVJiyc0Wfc= 47666 NOERROR 0 
+;; Query time: 0 msec
+;; SERVER: 192.168.42.10#53(192.168.42.10) (TCP)
+;; WHEN: Wed Dec 16 15:42:30 GMT 2026
+;; XFR size: 13 records (messages 1, bytes 451)
+
+=== SERIAL INITIAL SECONDAIRE ===
+ns1.groupe42.lab. admin.groupe42.lab. 2026121601 30 15 3600 60

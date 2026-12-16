@@ -1,0 +1,14 @@
+$TTL 300
+@ IN SOA ns1.groupe42.lab. admin.groupe42.lab. ( 2026121602 30 15 3600 60 )
+  IN NS ns1.groupe42.lab.
+  IN NS ns2.groupe42.lab.
+  IN MX 10 srv-web.groupe42.lab.
+  IN TXT "TP DNS groupe42"
+ns1 IN A 192.168.42.10
+ns2 IN A 192.168.42.11
+dhcp IN A 192.168.42.5
+srv-web IN A 192.168.42.20
+client1 IN A 192.168.42.100
+ssh IN CNAME srv-web.groupe42.lab.
+novnc IN CNAME srv-web.groupe42.lab.
+test-propagation IN A 192.168.42.21

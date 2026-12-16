@@ -1,0 +1,1 @@
+16-Dec-2026 15:42:27.654 client @0x7430452745b8 192.168.42.53#49965 (www.example.test): query: www.example.test IN A +E(0)DCK (192.168.42.53)

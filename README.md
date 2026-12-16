@@ -15,5 +15,6 @@ Le [rapport global](RAPPORT-GLOBAL.md) réunit les premiers TP et leurs captures
 | VNC et noVNC | [Accès graphique à distance](vnc-novnc/README.md) | Compte rendu avec captures et limites des essais |
 | RDP / XRDP | [Observation du service XRDP](rdp/README.md) | Rapport à compléter après les essais RDP |
 | DHCP Kea | [Kea DHCPv4, MariaDB et Wireshark](dhcp-kea/README.md) | Captures d'origine et reproduction DORA isolée |
+| DNS BIND9 | [DNS primaire, secondaire et Kea](dns-bind9/README.md) | Laboratoire documenté ; accès SSH et noVNC à compléter |
 
 Chaque dossier contient son rapport `README.md` et un dossier `captures/`. Pour les prochains TP, créer un dossier portant le nom du sujet et y ajouter le rapport et les captures correspondantes.

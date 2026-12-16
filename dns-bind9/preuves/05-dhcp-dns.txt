@@ -1,0 +1,42 @@
+=== ADRESSE DHCP DU CLIENT ===
+dns42-c@if3      UP             192.168.42.100/24 fe80::2402:11ff:fe8c:b7e6/64 
+=== DNS ET DOMAINE RECUS DE KEA ===
+search groupe42.lab
+nameserver 192.168.42.10
+nameserver 192.168.42.11
+=== DIAGNOSTIC RESEAU ===
+PING 192.168.42.10 (192.168.42.10) 56(84) bytes of data.
+64 bytes from 192.168.42.10: icmp_seq=1 ttl=64 time=0.038 ms
+
+--- 192.168.42.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.038/0.038/0.038/0.000 ms
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> @192.168.42.10 srv-web.groupe42.lab A +time=2 +tries=1
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 33173
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 5199f137ef1ca587010000006b22b16f3923025861a13d40 (good)
+;; QUESTION SECTION:
+;srv-web.groupe42.lab.		IN	A
+
+;; ANSWER SECTION:
+srv-web.groupe42.lab.	300	IN	A	192.168.42.20
+
+;; Query time: 0 msec
+;; SERVER: 192.168.42.10#53(192.168.42.10) (UDP)
+;; WHEN: Wed Dec 16 15:42:39 GMT 2026
+;; MSG SIZE  rcvd: 93
+
+=== PING NOM COURT ===
+PING srv-web.groupe42.lab (192.168.42.20) 56(84) bytes of data.
+64 bytes from srv-web.groupe42.lab (192.168.42.20): icmp_seq=1 ttl=64 time=0.022 ms
+
+--- srv-web.groupe42.lab ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.022/0.022/0.022/0.000 ms
