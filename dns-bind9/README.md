@@ -201,7 +201,3 @@ Les manipulations ont permis d'installer BIND9, de construire et valider des zon
 
 Les derniers contrôles concernent les options DNS réellement distribuées par Kea, le refus d'un transfert depuis un client non autorisé, la continuité après arrêt du primaire et la correction des autorisations DNS trop larges dans UFW. Ces points permettront de compléter la vérification de l'ensemble de la configuration.
 
-## Annexe — Énoncé du travail de groupe
-
-![Énoncé du TP DNS](captures/enonce.jpg)
-*Figure 41 — Énoncé du travail pratique sur le domaine du groupe.*
